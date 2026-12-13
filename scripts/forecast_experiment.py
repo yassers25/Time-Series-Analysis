@@ -1,4 +1,4 @@
-"""Step 3: calendar splits, causal weekly baselines and training diagnostics."""
+"""Calendar splits, weekly forecasts and training diagnostics for WordPress traffic."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def make_split(y: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:
 def causal_history(y: pd.Series, origin: pd.Timestamp) -> pd.Series:
     """Crop first, then forward-fill; never fill using future observations."""
     past = y.loc[y.index < origin]
-    filled = past.ffill().dropna()
+    filled = past.asfreq("D").ffill().dropna()
     if filled.empty:
         raise ValueError("No observed history at origin")
     return filled
@@ -74,6 +74,24 @@ def baseline_predictions(y: pd.Series, weeks: pd.DataFrame,
                 rows.append(dict(period=period, origin=week.origin, date=date, horizon=h,
                                  model=model, prediction=float(prediction),
                                  actual=y.loc[date], observed=bool(pd.notna(y.loc[date]))))
+    return pd.DataFrame(rows)
+
+
+def weekly_model_predictions(y, origins, fit_model, candidates):
+    """Fit each candidate once per Monday. Fit in thousands, score in requests."""
+    rows = []
+    for origin in origins:
+        history = causal_history(y, origin) / 1000
+        dates = pd.date_range(origin, periods=7, freq="D")
+        for name, settings in candidates.items():
+            fitted = fit_model(history, **settings)
+            forecast = fitted.forecast(7) * 1000
+            if not forecast.index.equals(dates) or not np.isfinite(forecast).all():
+                raise ValueError(f"{name} must return seven daily forecasts for {origin.date()}")
+            for horizon, (date, prediction) in enumerate(forecast.items(), start=1):
+                actual = y.at[date]
+                rows.append(dict(model=name, origin=origin, date=date, horizon=horizon,
+                                 prediction=prediction, actual=actual, observed=pd.notna(actual)))
     return pd.DataFrame(rows)
 
 

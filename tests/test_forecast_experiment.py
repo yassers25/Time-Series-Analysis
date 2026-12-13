@@ -5,9 +5,10 @@ import unittest
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from statsmodels.tsa.holtwinters import SimpleExpSmoothing
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from forecast_experiment import make_split, baseline_predictions, score_predictions
+from forecast_experiment import make_split, baseline_predictions, score_predictions, weekly_model_predictions
 
 
 class ForecastExperimentTests(unittest.TestCase):
@@ -47,6 +48,25 @@ class ForecastExperimentTests(unittest.TestCase):
         self.assertEqual(seasonal_day1.prediction, self.y.loc[origin - pd.Timedelta(days=8)])
         self.assertFalse(seasonal_day1.observed)
         self.assertTrue(score_predictions(predictions).N.eq(6).all())
+
+    def test_smoothing_refits_on_mondays_and_scores_observed_days(self):
+        _, weeks = make_split(self.y)
+        origins = weeks.origin.iloc[:2]
+        self.y.at[origins.iloc[0]] = np.nan
+        self.y.at[origins.iloc[1] - pd.Timedelta(days=1)] = 5000
+
+        def fixed_smoothing(history):
+            return SimpleExpSmoothing(history, initialization_method="known",
+                                      initial_level=history.iloc[0]).fit(smoothing_level=0.5, optimized=False)
+
+        results = weekly_model_predictions(self.y, origins, fixed_smoothing, {"SES": {}})
+        for monday in origins:
+            history = self.y.loc[self.y.index < monday].ffill()
+            expected = history.ewm(alpha=0.5, adjust=False).mean().iloc[-1]
+            week = results.loc[results.origin.eq(monday)]
+            self.assertEqual(list(week.date), list(pd.date_range(monday, periods=7)))
+            np.testing.assert_allclose(week.prediction, expected)
+        self.assertEqual(score_predictions(results).iloc[0].N, 13)
 
 
 if __name__ == "__main__":
