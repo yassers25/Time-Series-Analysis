@@ -86,6 +86,12 @@ def score_predictions(predictions: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def weekly_mae(predictions: pd.DataFrame) -> pd.DataFrame:
+    observed = predictions.loc[predictions.observed].copy()
+    observed["absolute_error"] = (observed.actual - observed.prediction).abs()
+    return observed.groupby(["origin", "model"]).absolute_error.mean().unstack()
+
+
 def training_diagnostics(training: pd.Series):
     filled = training.ffill().dropna()
     logged = np.log1p(filled)
@@ -101,17 +107,17 @@ def training_diagnostics(training: pd.Series):
         p = pacf(values, nlags=35, method="ywm")
         for lag in (1, 7, 14, 28):
             lag_rows.append(dict(scale=name, lag=lag, ACF=a[lag], PACF=p[lag]))
+    return series, pd.DataFrame(rows), pd.DataFrame(lag_rows)
+
+
+def observed_lag_correlations(training: pd.Series) -> pd.DataFrame:
     # Preserve the calendar: drop missing pairs, not missing dates.
     pair_rows = []
     for lag in (1, 7, 14, 28):
         pairs = pd.concat([training, training.shift(lag)], axis=1).dropna()
         pair_rows.append(dict(lag=lag, observed_pairs=len(pairs),
                               correlation=pairs.iloc[:, 0].corr(pairs.iloc[:, 1])))
-    # ACF/PACF without imputation on the longest uninterrupted observed run.
-    groups = training.isna().cumsum()
-    blocks = [g for _, g in training.dropna().groupby(groups.loc[training.notna()])]
-    complete = max(blocks, key=len)
-    return series, pd.DataFrame(rows), pd.DataFrame(lag_rows), pd.DataFrame(pair_rows), complete
+    return pd.DataFrame(pair_rows)
 
 
 def run(output_dir: Path = BASE_DIR / "outputs/step3"):
@@ -121,15 +127,17 @@ def run(output_dir: Path = BASE_DIR / "outputs/step3"):
     training = y.loc[y.index < weeks.origin.min()]
     predictions = baseline_predictions(y, weeks)
     scores = score_predictions(predictions)
-    series, adf, lags, observed_pairs, complete = training_diagnostics(training)
+    _, adf, lags = training_diagnostics(training)
+    observed_pairs = observed_lag_correlations(training)
     for name, frame in [("split", split), ("weeks", weeks), ("validation_predictions", predictions),
                         ("validation_scores", scores), ("training_adf", adf),
                         ("training_correlations", lags), ("observed_pair_correlations", observed_pairs)]:
         frame.to_csv(output_dir / f"{name}.csv", index=False)
-    return y, split, weeks, training, predictions, scores, series, adf, lags, observed_pairs, complete
+    weekly_mae(predictions).to_csv(output_dir / "validation_weekly_mae.csv")
+    return split, scores
 
 
 if __name__ == "__main__":
-    results = run()
-    print(results[1].to_string(index=False))
-    print(results[5].to_string(index=False))
+    split, scores = run()
+    print(split.to_string(index=False))
+    print(scores.to_string(index=False))

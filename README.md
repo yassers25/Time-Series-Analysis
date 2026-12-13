@@ -3,21 +3,24 @@
 ## Folder structure
 
 ```text
-cdsl_demo/
+Time-Series-Analysis/
   data/                          Original logs, ignored by Git
     202304/ ... 202602/           Monthly archive folders
   scripts/                       Runnable Python scripts
     prepare_data.py              Parse, deduplicate and aggregate logs
     audit_quality.py             Check consistency, dates and missing hours
     plot_traffic.py              Plot hourly and daily traffic
+    forecast_experiment.py       Weekly forecasts and training diagnostics
   notebooks/
     time_series_analysis.ipynb    Steps 1-3: preparation, exploration and experiment
   tests/
     test_prepare_data.py         Regression check for service-specific start dates
+    test_forecast_experiment.py  Calendar split, missing days and use of past data
   outputs/
     tables/                      Hourly and daily time series
     audit/                       File audit, quality report and supporting tables
     figures/                     PNG and PDF plots
+    step3/                       Calendar split, diagnostics and validation scores
   .gitignore
   requirements.txt               Pinned analysis and modelling dependencies
   README.md
@@ -33,14 +36,18 @@ Keep the original monthly folders directly under `data/`. Each contains daily
 
 ## Run
 
-Use Python 3.11 or newer. The dependency versions are recorded in `requirements.txt`.
-From the project root, run these commands in order:
+Use Python 3.11 or newer. With Jupyter Notebook or JupyterLab installed, these
+PowerShell commands set up the project kernel and rebuild the tables from the
+logs. Run them from the project root.
 
 ```powershell
-python -m pip install -r requirements.txt
-python scripts/prepare_data.py
-python scripts/audit_quality.py
-python scripts/plot_traffic.py
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt ipykernel
+.\.venv\Scripts\python -m ipykernel install --user --name cdsl-time-series --display-name "Python (CDSL time series)"
+.\.venv\Scripts\python scripts/prepare_data.py
+.\.venv\Scripts\python scripts/audit_quality.py
+.\.venv\Scripts\python scripts/forecast_experiment.py
+jupyter lab notebooks/time_series_analysis.ipynb
 ```
 
 To check existing CSVs without regenerating them, run only
@@ -48,19 +55,11 @@ To check existing CSVs without regenerating them, run only
 nonzero status if consistency checks fail. It does not change the source logs
 or prepared time series.
 
-The notebook's first cell supports a working directory of either the project
-root or `notebooks/`.
-It builds JST-indexed `hourly_counts` and `daily_counts` for `wp`, counts missing
-periods, and displays daily and recent hourly plots. Change `service` to
-`'doktor'` to examine that service. Unknown counts remain missing; no imputation
-is applied. Detailed consistency checks belong in `scripts/audit_quality.py`.
-The first notebook also answers the five Step 1 archive and preparation questions,
-with timestamp samples, duplicate and parsing evidence, and the cleaning policy.
-Its written findings describe wp; changing `service` changes the series cells only.
-
-Each service starts on its first recorded event day unless `START_DATE` is set
-explicitly. The wp series starts on 2 April 2023. The previous shared grid added
-four artificial missing days to wp because a stale doktor log started on 29 March.
+Select **Python (CDSL time series)** and run all cells in order. With the
+published tables in `outputs/`, you can open the notebook directly after
+setting up the kernel. The file examples in Q1 and Q3 still read the raw logs.
+The notebook builds the WordPress series in JST and keeps gaps visible. The
+parallel doktor series is included in the file audit.
 
 The notebook implements Step 3, including the chronological split, causal weekly
 refitting, training ACF/PACF and ADF diagnostics, and validation of both baselines.
@@ -70,15 +69,15 @@ The 19–21 December gap leaves 53 usable test targets. The final partial week
 (2–3 February) is retained only in historical analysis. Classical models and
 final test evaluation remain for Steps 4–5.
 
-Run all cells in `notebooks/time_series_analysis.ipynb` in order. To regenerate
-the Step 3 tables alone, run `python scripts/forecast_experiment.py`.
-They are saved in `outputs/step3/`; the notebook also generates three diagnostic
-and validation figures in `outputs/figures/`.
+The forecast script saves the Step 3 tables in `outputs/step3/`. The notebook
+calculates the diagnostics and forecasts from the daily counts and saves three
+training and validation figures in `outputs/figures/`. To regenerate the
+separate daily and hourly overview files, run `.\.venv\Scripts\python scripts/plot_traffic.py`.
 
-The preparation regression check runs with:
+Run the preparation and forecasting tests with:
 
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
 ## Output

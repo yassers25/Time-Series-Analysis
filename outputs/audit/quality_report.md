@@ -48,7 +48,7 @@ Longest unknown intervals (end exclusive):
 
 The wp series starts on 2 April 2023, its first day with recorded events. The former shared grid started on 29 March because a stale doktor snapshot contained events from that date. Removing those four days removes 96 artificial unknown hours from wp, without removing any requests.
 
-Both services have no records from 19 through 21 December 2025 (72 hours). This gap lies in the intended test period. Its counts remain unknown; no forecast error can be calculated against missing observations. Test scores will require the number of observed and excluded dates to be reported. Exact split dates and forecasting evaluation have not yet been implemented.
+Both services have no records from 19 through 21 December 2025 (72 hours). The WordPress test period runs from 8 December 2025 to 1 February 2026. Excluding these three missing dates leaves 53 of the 56 daily targets for scoring.
 
 ## Service selection for this study
 
@@ -68,7 +68,7 @@ Within wp, compare total requests, identified monitoring requests and other requ
 
 The [published dataset statistics](https://github.com/cdsl-research/website-access-logs-public#dataset-statistics) list only 478 rudder entries across 478 files, before deduplication. Rudder has not been independently audited here and is not included in the prepared time series.
 
-Select the final modelling period after accounting for wp's known gaps. This recommendation selects a service; it does not establish the most accurate forecasting model.
+See [the split table](../step3/split.csv) for the calendar dates and usable WordPress days.
 
 ## Interpretation and limits
 

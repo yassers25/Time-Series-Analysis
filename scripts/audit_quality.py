@@ -216,10 +216,8 @@ def main(output=OUTPUT):
                    "The former shared grid started on 29 March because a stale doktor snapshot contained events from that date. "
                    "Removing those four days removes 96 artificial unknown hours from wp, without removing any requests.", "",
                    "Both services have no records from 19 through 21 December 2025 (72 hours). "
-                   "This gap lies in the intended test period. Its counts remain unknown; "
-                   "no forecast error can be calculated against missing observations. "
-                   "Test scores will require the number of observed and excluded dates to be reported. "
-                   "Exact split dates and forecasting evaluation have not yet been implemented.", ""])
+                   "The WordPress test period runs from 8 December 2025 to 1 February 2026. "
+                   "Excluding these three missing dates leaves 53 of the 56 daily targets for scoring.", ""])
     report.extend(["## Service selection for this study", "",
                    "Use **wp as the main series** for exploratory analysis and forecasting. "
                    "Keep **doktor as a secondary comparison** over a usable period, mainly from March 2025 onward. "
@@ -240,8 +238,7 @@ def main(output=OUTPUT):
                    "The [published dataset statistics](https://github.com/cdsl-research/website-access-logs-public#dataset-statistics) "
                    "list only 478 rudder entries across 478 files, before deduplication. "
                    "Rudder has not been independently audited here and is not included in the prepared time series.", "",
-                   "Select the final modelling period after accounting for wp's known gaps. "
-                   "This recommendation selects a service; it does not establish the most accurate forecasting model.", "",
+                   "See [the split table](../step3/split.csv) for the calendar dates and usable WordPress days.", "",
                    "## Interpretation and limits", "",
                    "Unknown hours mean no recorded requests, not confirmed zero traffic or confirmed outages. "
                    "Complete days mean records exist in all 24 hours; this does not prove complete logging within each hour.", "",
