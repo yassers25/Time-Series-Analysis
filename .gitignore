@@ -1,2 +1,6 @@
 data/
 __pycache__/
+.venv/
+.tools/
+tmp/
+.ipynb_checkpoints/

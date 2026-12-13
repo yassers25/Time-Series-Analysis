@@ -11,7 +11,7 @@ cdsl_demo/
     audit_quality.py             Check consistency, dates and missing hours
     plot_traffic.py              Plot hourly and daily traffic
   notebooks/
-    data_exploration.ipynb        Interactive exploration
+    time_series_analysis.ipynb    Steps 1-3: preparation, exploration and experiment
   tests/
     test_prepare_data.py         Regression check for service-specific start dates
   outputs/
@@ -62,9 +62,18 @@ Each service starts on its first recorded event day unless `START_DATE` is set
 explicitly. The wp series starts on 2 April 2023. The previous shared grid added
 four artificial missing days to wp because a stale doktor log started on 29 March.
 
-The notebook discusses the missing records on 19–21 December 2025, which fall
-in the intended test period. Exact split dates and model evaluation are not
-implemented yet.
+The notebook implements Step 3, including the chronological split, causal weekly
+refitting, training ACF/PACF and ADF diagnostics, and validation of both baselines.
+Initial training ends on 12 October 2025; validation runs from 13 October to
+7 December 2025; testing runs from 8 December 2025 to 1 February 2026.
+The 19–21 December gap leaves 53 usable test targets. The final partial week
+(2–3 February) is retained only in historical analysis. Classical models and
+final test evaluation remain for Steps 4–5.
+
+Run all cells in `notebooks/time_series_analysis.ipynb` in order. To regenerate
+the Step 3 tables alone, run `python scripts/forecast_experiment.py`.
+They are saved in `outputs/step3/`; the notebook also generates three diagnostic
+and validation figures in `outputs/figures/`.
 
 The preparation regression check runs with:
 

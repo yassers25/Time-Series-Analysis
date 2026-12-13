@@ -1,0 +1,5 @@
+period,start,end,calendar_days,observed_days,missing_days
+training,2023-04-02,2025-10-12,925,841,84
+validation,2025-10-13,2025-12-07,56,56,0
+test,2025-12-08,2026-02-01,56,53,3
+partial_final_week,2026-02-02,2026-02-03,2,2,0
