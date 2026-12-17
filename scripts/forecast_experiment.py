@@ -60,8 +60,8 @@ def causal_history(y: pd.Series, origin: pd.Timestamp) -> pd.Series:
     return filled
 
 
-def baseline_predictions(y: pd.Series, weeks: pd.DataFrame,
-                         period: str = "validation") -> pd.DataFrame:
+def baseline_predictions(y: pd.Series, weeks: pd.DataFrame, period: str = "validation",
+                         models=("persistence", "seasonal_naive_7")) -> pd.DataFrame:
     rows = []
     # Each call fits anew using the expanding history. There is no within-week update.
     for week in weeks.loc[weeks.period.eq(period)].itertuples():
@@ -69,8 +69,13 @@ def baseline_predictions(y: pd.Series, weeks: pd.DataFrame,
         for h in range(1, 8):
             date = week.origin + pd.Timedelta(days=h - 1)
             lag = date - pd.Timedelta(days=7)
-            for model, prediction in [("persistence", past.iloc[-1]),
-                                      ("seasonal_naive_7", past.loc[lag])]:
+            for model in models:
+                if model == "persistence":
+                    prediction = past.iloc[-1]
+                elif model == "seasonal_naive_7":
+                    prediction = past.loc[lag]
+                else:
+                    raise ValueError(f"Unknown baseline: {model}")
                 rows.append(dict(period=period, origin=week.origin, date=date, horizon=h,
                                  model=model, prediction=float(prediction),
                                  actual=y.loc[date], observed=bool(pd.notna(y.loc[date]))))

@@ -12,7 +12,7 @@ Time-Series-Analysis/
     plot_traffic.py              Plot hourly and daily traffic
     forecast_experiment.py       Weekly forecasts and training diagnostics
   notebooks/
-    time_series_analysis.ipynb    Steps 1–4, from preparation to model selection
+    time_series_analysis.ipynb    Q1–16, from raw logs to the final forecast comparison
   tests/
     test_prepare_data.py         Regression check for service-specific start dates
     test_forecast_experiment.py  Calendar split, missing days and use of past data
@@ -22,14 +22,11 @@ Time-Series-Analysis/
     figures/                     PNG and PDF plots
     step3/                       Calendar split, diagnostics and validation scores
     step4/                       Classical model validation scores
+    step5/                       Final comparison and test forecasts for all four methods
   .gitignore
   requirements.txt               Pinned analysis and modelling dependencies
   README.md
 ```
-
-Keep executable code in `scripts/`, exploration in `notebooks/`, and generated
-results in the appropriate `outputs/` subfolder. Future modelling and evaluation
-work should follow these same locations.
 
 Keep the original monthly folders directly under `data/`. Each contains daily
 `log-backup-*` folders and access-log files. In `scripts/prepare_data.py`, leave
@@ -72,7 +69,14 @@ The 19–21 December gap leaves 53 usable test targets. The final partial week
 In Step 4, Q13 compares three exponential smoothing models and Q14 compares
 three ARIMA-family models. Each Monday the models use the same expanding history.
 Run the notebook to reproduce `outputs/step4/validation_scores.csv` and
-`outputs/figures/06_model_residuals.png`. The final comparison on test is Step 5.
+`outputs/figures/06_model_residuals.png`.
+
+In Step 5, the four methods predict the same eight test weeks. The final table
+is in `outputs/step5/model_comparison.csv`. The file `test_predictions.csv`
+beside it keeps all 56 predictions per method, including the three dates with
+missing actual counts. The notebook shows six figures. The last one compares
+two test weeks and the errors at horizons 1–7. The validation-week chart
+remains available separately in `outputs/figures/05_validation_baselines.png`.
 
 The forecast script saves the Step 3 tables in `outputs/step3/`. The notebook
 calculates the diagnostics and forecasts from the daily counts and saves three

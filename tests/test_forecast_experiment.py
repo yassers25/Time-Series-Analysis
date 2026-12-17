@@ -34,6 +34,14 @@ class ForecastExperimentTests(unittest.TestCase):
         actual = baseline_predictions(altered, first)
         np.testing.assert_array_equal(expected.prediction, actual.prediction)
 
+    def test_baselines_timed_separately_match_combined_run(self):
+        _, weeks = make_split(self.y)
+        together = baseline_predictions(self.y, weeks, period="test")
+        for name in ("persistence", "seasonal_naive_7"):
+            single = baseline_predictions(self.y, weeks, period="test", models=[name])
+            expected = together.loc[together.model.eq(name)].reset_index(drop=True)
+            pd.testing.assert_frame_equal(single, expected)
+
     def test_missing_lags_use_past_and_targets_stay_missing(self):
         _, weeks = make_split(self.y)
         first = weeks.iloc[[0]]
