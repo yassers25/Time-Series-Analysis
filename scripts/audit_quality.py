@@ -190,9 +190,10 @@ def main(output=OUTPUT):
               f"Unique file pairs with overlapping inclusive timestamp ranges: {len(overlaps):,}. "
               "A shared second does not establish duplicate requests.", ""]
     for row in summary:
+        duplicate_label = "file excludes" if row["duplicate_files"] == 1 else "files exclude"
         report.extend([f"## {row['service']}", "",
-                       f"{row['records_used']:,} used requests; {row['parse_errors']:,} rejected lines in unique files.",
-                       f"{row['duplicate_files']:,} duplicate files exclude {row['duplicate_parsed_records']:,} parsed records.",
+                       f"{row['records_used']:,} retained requests; {row['parse_errors']:,} rejected lines in unique files.",
+                       f"{row['duplicate_files']:,} duplicate {duplicate_label} {row['duplicate_parsed_records']:,} parsed records.",
                        f"Grid: {row['first_grid_hour']} to {row['last_grid_hour']} (inclusive).",
                        f"Unknown hours: {row['unknown_hours']:,}/{row['total_hours']:,} ({row['unknown_percent']}%); "
                        f"internal: {row['internal_unknown_hours']:,}.",
@@ -207,39 +208,12 @@ def main(output=OUTPUT):
     report.extend(["## Duplicate groups", ""])
     for target, copies in sorted(copies_by_target.items(), key=lambda item: len(item[1]), reverse=True):
         original = files[target]
-        report.append(f"- {original['service']}: {len(copies):,} copies of `{target}`; "
+        copy_label = "copy" if len(copies) == 1 else "copies"
+        report.append(f"- {original['service']}: {len(copies):,} {copy_label} of `{target}`; "
                       f"{int(original['parsed_records']):,} parsed records in the original, "
                       f"events {original['first_event_local']} to {original['last_event_local']}.")
     report.append("")
-    report.extend(["## wp coverage corrections and December gap", "",
-                   "The wp series starts on 2 April 2023, its first day with recorded events. "
-                   "The former shared grid started on 29 March because a stale doktor snapshot contained events from that date. "
-                   "Removing those four days removes 96 artificial unknown hours from wp, without removing any requests.", "",
-                   "Both services have no records from 19 through 21 December 2025 (72 hours). "
-                   "The WordPress test period runs from 8 December 2025 to 1 February 2026. "
-                   "Excluding these three missing dates leaves 53 of the 56 daily targets for scoring.", ""])
-    report.extend(["## Service selection for this study", "",
-                   "Use **wp as the main series** for exploratory analysis and forecasting. "
-                   "Keep **doktor as a secondary comparison** over a usable period, mainly from March 2025 onward. "
-                   "These names identify separate websites/services, not different log formats.", "",
-                   "| Service | Purpose | Role in this study |",
-                   "| --- | --- | --- |",
-                   "| wp | Public WordPress website with the lab blog and research introduction pages | Main forecasting series |",
-                   "| doktor | Academic paper search web service built using microservices | Secondary comparison |",
-                   "| rudder | Internal lab introduction website protected by Google Account SSO | Excluded from the main forecasting study |", "",
-                   "Service descriptions: [dataset documentation](https://github.com/cdsl-research/website-access-logs-public#services).", "",
-                   "The audited wp series has a longer usable history, more requests and fewer unknown hours "
-                   "than doktor over their respective exported date ranges (see the service totals above). "
-                   "Much of doktor's early archive repeats the same 66-request log from 29 March 2023; "
-                   "the next unique log begins on 8 March 2025. "
-                   "The full-grid unknown-hour percentage therefore also reflects different periods of usable coverage.", "",
-                   "Within wp, compare total requests, identified monitoring requests and other requests. "
-                   "Other requests can include bots and scanners and should not be interpreted as human visitors.", "",
-                   "The [published dataset statistics](https://github.com/cdsl-research/website-access-logs-public#dataset-statistics) "
-                   "list only 478 rudder entries across 478 files, before deduplication. "
-                   "Rudder has not been independently audited here and is not included in the prepared time series.", "",
-                   "See [the split table](../step3/split.csv) for the calendar dates and usable WordPress days.", "",
-                   "## Interpretation and limits", "",
+    report.extend(["## Interpretation and limits", "",
                    "Unknown hours mean no recorded requests, not confirmed zero traffic or confirmed outages. "
                    "Complete days mean records exist in all 24 hours; this does not prove complete logging within each hour.", "",
                    "Folder/event-month differences describe backup contents and are not automatically timestamp errors. "
@@ -247,9 +221,7 @@ def main(output=OUTPUT):
                    "Exact-duplicate checks use existing audit hashes. Source files were not rehashed or reparsed. "
                    "Partially overlapping files are not deduplicated by the preparation script. "
                    "Repeated requests cannot safely be deleted merely because timestamps or lines match.", "",
-                   "The local log files use Windows line endings (CRLF). Their byte sizes and SHA-256 hashes "
-                   "therefore differ from the original LF files, while request counts are unchanged. "
-                   "The audit describes the local copies.", "",
+                   "File sizes and hashes describe the input bytes. Line-ending conversion can change these values.", "",
                    "See quality_checks.csv for failed consistency checks, missing_intervals.csv for all gaps, "
                    "date_mismatches.csv for folder/date differences, overlapping_ranges.csv for timestamp overlap candidates, "
                    "and quality_summary.csv for service totals.", ""])

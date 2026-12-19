@@ -9,7 +9,7 @@ Unique file pairs with overlapping inclusive timestamp ranges: 5. A shared secon
 
 ## doktor
 
-507,309 used requests; 0 rejected lines in unique files.
+507,309 retained requests; 0 rejected lines in unique files.
 331 duplicate files exclude 21,846 parsed records.
 Grid: 2023-03-29T00:00:00+09:00 to 2026-02-03T23:00:00+09:00 (inclusive).
 Unknown hours: 18,017/25,032 (71.98%); internal: 18,016.
@@ -25,8 +25,8 @@ Longest unknown intervals (end exclusive):
 
 ## wp
 
-4,779,893 used requests; 0 rejected lines in unique files.
-1 duplicate files exclude 7,071 parsed records.
+4,779,893 retained requests; 0 rejected lines in unique files.
+1 duplicate file excludes 7,071 parsed records.
 Grid: 2023-04-02T00:00:00+09:00 to 2026-02-03T23:00:00+09:00 (inclusive).
 Unknown hours: 2,087/24,936 (8.37%); internal: 2,087.
 Days: 952 complete, 1 partial, 86 without events.
@@ -42,33 +42,7 @@ Longest unknown intervals (end exclusive):
 ## Duplicate groups
 
 - doktor: 331 copies of `202304/log-backup-20230403072346/access.doktor.log.1`; 66 parsed records in the original, events 2023-03-29T01:13:53+09:00 to 2023-03-29T16:27:38+09:00.
-- wp: 1 copies of `202304/log-backup-20230403072346/access.wp.log.1`; 7,071 parsed records in the original, events 2023-04-02T00:00:44+09:00 to 2023-04-02T23:58:10+09:00.
-
-## wp coverage corrections and December gap
-
-The wp series starts on 2 April 2023, its first day with recorded events. The former shared grid started on 29 March because a stale doktor snapshot contained events from that date. Removing those four days removes 96 artificial unknown hours from wp, without removing any requests.
-
-Both services have no records from 19 through 21 December 2025 (72 hours). The WordPress test period runs from 8 December 2025 to 1 February 2026. Excluding these three missing dates leaves 53 of the 56 daily targets for scoring.
-
-## Service selection for this study
-
-Use **wp as the main series** for exploratory analysis and forecasting. Keep **doktor as a secondary comparison** over a usable period, mainly from March 2025 onward. These names identify separate websites/services, not different log formats.
-
-| Service | Purpose | Role in this study |
-| --- | --- | --- |
-| wp | Public WordPress website with the lab blog and research introduction pages | Main forecasting series |
-| doktor | Academic paper search web service built using microservices | Secondary comparison |
-| rudder | Internal lab introduction website protected by Google Account SSO | Excluded from the main forecasting study |
-
-Service descriptions: [dataset documentation](https://github.com/cdsl-research/website-access-logs-public#services).
-
-The audited wp series has a longer usable history, more requests and fewer unknown hours than doktor over their respective exported date ranges (see the service totals above). Much of doktor's early archive repeats the same 66-request log from 29 March 2023; the next unique log begins on 8 March 2025. The full-grid unknown-hour percentage therefore also reflects different periods of usable coverage.
-
-Within wp, compare total requests, identified monitoring requests and other requests. Other requests can include bots and scanners and should not be interpreted as human visitors.
-
-The [published dataset statistics](https://github.com/cdsl-research/website-access-logs-public#dataset-statistics) list only 478 rudder entries across 478 files, before deduplication. Rudder has not been independently audited here and is not included in the prepared time series.
-
-See [the split table](../step3/split.csv) for the calendar dates and usable WordPress days.
+- wp: 1 copy of `202304/log-backup-20230403072346/access.wp.log.1`; 7,071 parsed records in the original, events 2023-04-02T00:00:44+09:00 to 2023-04-02T23:58:10+09:00.
 
 ## Interpretation and limits
 
@@ -78,6 +52,6 @@ Folder/event-month differences describe backup contents and are not automaticall
 
 Exact-duplicate checks use existing audit hashes. Source files were not rehashed or reparsed. Partially overlapping files are not deduplicated by the preparation script. Repeated requests cannot safely be deleted merely because timestamps or lines match.
 
-The local log files use Windows line endings (CRLF). Their byte sizes and SHA-256 hashes therefore differ from the original LF files, while request counts are unchanged. The audit describes the local copies.
+File sizes and hashes describe the input bytes. Line-ending conversion can change these values.
 
 See quality_checks.csv for failed consistency checks, missing_intervals.csv for all gaps, date_mismatches.csv for folder/date differences, overlapping_ranges.csv for timestamp overlap candidates, and quality_summary.csv for service totals.

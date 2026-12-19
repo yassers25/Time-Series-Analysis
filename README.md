@@ -34,18 +34,18 @@ Keep the original monthly folders directly under `data/`. Each contains daily
 
 ## Run
 
-Use Python 3.11 or newer. With Jupyter Notebook or JupyterLab installed, these
-PowerShell commands set up the project kernel and rebuild the tables from the
-logs. Run them from the project root.
+Use Python 3.11 or newer. These PowerShell commands install JupyterLab, set up
+the project kernel, and rebuild the tables from the logs. Run them from the
+project root.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt ipykernel
+.\.venv\Scripts\python -m pip install -r requirements.txt ipykernel jupyterlab
 .\.venv\Scripts\python -m ipykernel install --user --name cdsl-time-series --display-name "Python (CDSL time series)"
 .\.venv\Scripts\python scripts/prepare_data.py
 .\.venv\Scripts\python scripts/audit_quality.py
 .\.venv\Scripts\python scripts/forecast_experiment.py
-jupyter lab notebooks/time_series_analysis.ipynb
+.\.venv\Scripts\python -m jupyterlab notebooks/time_series_analysis.ipynb
 ```
 
 To check existing CSVs without regenerating them, run only
